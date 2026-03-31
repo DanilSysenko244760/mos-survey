@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Video Quality Perception Study — BUas Group O1</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0f1117;
+    --card: #1a1d27;
+    --border: #2a2d3a;
+    --text: #e4e4e7;
+    --muted: #8b8b9e;
+    --accent: #6366f1;
+    --accent-hover: #818cf8;
+    --green: #22c55e;
+    --star-off: #2a2d3a;
+    --star-on: #f59e0b;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    line-height: 1.6;
+  }
+  .container {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 24px 20px;
+  }
+  .progress-bar {
+    width: 100%;
+    height: 4px;
+    background: var(--border);
+    border-radius: 2px;
+    margin-bottom: 32px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: var(--accent);
+    border-radius: 2px;
+    transition: width 0.4s ease;
+  }
+  .progress-text {
+    text-align: center;
+    color: var(--muted);
+    font-size: 14px;
+    margin-bottom: 8px;
+  }
+  .page { display: none; }
+  .page.active { display: block; }
+
+  h1 { font-size: 28px; font-weight: 700; margin-bottom: 12px; }
+  h2 { font-size: 22px; font-weight: 600; margin-bottom: 16px; }
+  p { color: var(--muted); margin-bottom: 16px; font-size: 15px; }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 28px;
+    margin-bottom: 20px;
+  }
+  .video-wrapper {
+    width: 100%;
+    aspect-ratio: 16/9;
+    border-radius: 8px;
+    overflow: hidden;
+    margin-bottom: 24px;
+    background: #000;
+  }
+  .video-wrapper iframe {
+    width: 100%;
+    height: 100%;
+    border: none;
+  }
+
+  .rating-group { margin-bottom: 24px; }
+  .rating-label {
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--text);
+    margin-bottom: 10px;
+    display: block;
+  }
+  .rating-desc {
+    font-size: 13px;
+    color: var(--muted);
+    margin-bottom: 12px;
+  }
+  .stars {
+    display: flex;
+    gap: 8px;
+  }
+  .star-btn {
+    width: 52px; height: 52px;
+    border-radius: 10px;
+    border: 2px solid var(--border);
+    background: transparent;
+    color: var(--muted);
+    font-size: 18px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-family: 'DM Sans', sans-serif;
+  }
+  .star-btn:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+    transform: scale(1.05);
+  }
+  .star-btn.selected {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+  .scale-labels {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 6px;
+    font-size: 11px;
+    color: var(--muted);
+    max-width: 276px;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 14px 32px;
+    border-radius: 10px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    border: none;
+    transition: all 0.2s;
+    font-family: 'DM Sans', sans-serif;
+  }
+  .btn-primary {
+    background: var(--accent);
+    color: #fff;
+  }
+  .btn-primary:hover { background: var(--accent-hover); transform: translateY(-1px); }
+  .btn-primary:disabled {
+    background: var(--border);
+    color: var(--muted);
+    cursor: not-allowed;
+    transform: none;
+  }
+  .btn-secondary {
+    background: transparent;
+    color: var(--muted);
+    border: 1px solid var(--border);
+    margin-right: 12px;
+  }
+  .btn-secondary:hover { border-color: var(--muted); color: var(--text); }
+  .nav-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 8px;
+  }
+  .consent-check {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 24px 0;
+    cursor: pointer;
+  }
+  .consent-check input { width: 20px; height: 20px; accent-color: var(--accent); cursor: pointer; }
+  .consent-check label { cursor: pointer; font-size: 15px; }
+
+  .info-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin: 20px 0;
+  }
+  .info-item {
+    background: var(--bg);
+    padding: 14px;
+    border-radius: 8px;
+    text-align: center;
+  }
+  .info-item .num { font-size: 24px; font-weight: 700; color: var(--accent); }
+  .info-item .label { font-size: 12px; color: var(--muted); margin-top: 4px; }
+
+  .thank-you { text-align: center; padding: 40px 0; }
+  .thank-you h1 { font-size: 36px; margin-bottom: 16px; }
+  .check-icon {
+    width: 80px; height: 80px;
+    background: var(--green);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 24px;
+    font-size: 40px;
+  }
+  .loading-spinner {
+    display: inline-block;
+    width: 20px; height: 20px;
+    border: 2px solid rgba(255,255,255,0.3);
+    border-top-color: #fff;
+    border-radius: 50%;
+    animation: spin 0.6s linear infinite;
+    margin-right: 8px;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="progress-text" id="progressText"></div>
+  <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+
+  <!-- PAGE: CONSENT -->
+  <div class="page active" id="page-consent">
+    <div class="card">
+      <h1>Video Quality Perception Study</h1>
+      <p style="color: var(--text); font-size: 16px;">
+        This study is part of academic research at Breda University of Applied Sciences (Group O1, ADS&AI Year 2, Block C).
+      </p>
+      <p>
+        You will watch <strong style="color:var(--text)">20 short video clips</strong> and rate each one on two scales. 
+        There are no right or wrong answers — we are interested in your honest perception of how natural each video looks.
+      </p>
+      <div class="info-grid">
+        <div class="info-item">
+          <div class="num">20</div>
+          <div class="label">Video clips</div>
+        </div>
+        <div class="info-item">
+          <div class="num">~5 min</div>
+          <div class="label">Estimated time</div>
+        </div>
+      </div>
+      <p><strong style="color:var(--text)">Important:</strong></p>
+      <p>• Your responses are completely anonymous — no personal data is collected.<br>
+         • You may stop at any time without consequence.<br>
+         • Some clips may contain AI-generated content.<br>
+         • Please watch each clip fully before rating.</p>
+      <div class="consent-check">
+        <input type="checkbox" id="consentBox">
+        <label for="consentBox">I confirm I am 18 years or older and agree to participate in this study.</label>
+      </div>
+      <button class="btn btn-primary" id="startBtn" disabled onclick="startSurvey()">Start Survey</button>
+    </div>
+  </div>
+
+  <!-- PAGE: CLIP RATING (template, populated by JS) -->
+  <div class="page" id="page-clip">
+    <div class="card">
+      <h2 id="clipTitle">Video 1 of 20</h2>
+      <div class="video-wrapper">
+        <iframe id="videoFrame" allow="autoplay" allowfullscreen></iframe>
+      </div>
+      <div class="rating-group">
+        <span class="rating-label">Perceived Naturalness</span>
+        <div class="rating-desc">How natural does this person look and sound overall?</div>
+        <div class="stars" id="pnStars">
+          <button class="star-btn" onclick="rate('pn',1)">1</button>
+          <button class="star-btn" onclick="rate('pn',2)">2</button>
+          <button class="star-btn" onclick="rate('pn',3)">3</button>
+          <button class="star-btn" onclick="rate('pn',4)">4</button>
+          <button class="star-btn" onclick="rate('pn',5)">5</button>
+        </div>
+        <div class="scale-labels">
+          <span>Very unnatural</span>
+          <span>Completely natural</span>
+        </div>
+      </div>
+      <div class="rating-group">
+        <span class="rating-label">Motion Naturalness</span>
+        <div class="rating-desc">How natural and fluid are the movements?</div>
+        <div class="stars" id="mnStars">
+          <button class="star-btn" onclick="rate('mn',1)">1</button>
+          <button class="star-btn" onclick="rate('mn',2)">2</button>
+          <button class="star-btn" onclick="rate('mn',3)">3</button>
+          <button class="star-btn" onclick="rate('mn',4)">4</button>
+          <button class="star-btn" onclick="rate('mn',5)">5</button>
+        </div>
+        <div class="scale-labels">
+          <span>Robotic / sluggish</span>
+          <span>Completely natural</span>
+        </div>
+      </div>
+      <div class="nav-row">
+        <button class="btn btn-secondary" id="prevBtn" onclick="prevClip()">← Back</button>
+        <button class="btn btn-primary" id="nextBtn" disabled onclick="nextClip()">Next →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PAGE: SUBMIT -->
+  <div class="page" id="page-submit">
+    <div class="card">
+      <div class="thank-you">
+        <div class="check-icon">✓</div>
+        <h1>Thank you!</h1>
+        <p style="font-size: 16px; color: var(--text);">Your responses have been recorded successfully.</p>
+        <p>Your anonymous ratings will contribute to research on perceived naturalness in AI-generated video at BUas.</p>
+        <p style="font-size: 13px; margin-top: 24px;">
+          <strong style="color:var(--text)">Disclosure:</strong> Some of the clips you watched were generated using AI face-swap and voice synthesis models (LivePortrait, FaceFusion, Deep-Live-Cam). This study investigates how different generation methods affect perceived video quality.
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── CONFIG ──────────────────────────────────────────
+const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzwR7lMXF4RZZY9tu6MSa08sgs94djQE_DLCCVF6hJdwnvH-_OqEKKRCQ8bw3WCAkZ8dw/exec";
+
+const CLIPS = [
+  { id: "clip01_A", fileId: "1sJWgKxI3UQDKAfbSu_i2rf0Ko5NdkdQu" },
+  { id: "clip01_B", fileId: "1wctReA402ARPJ1wY6p31hhY8kyMUMrzb" },
+  { id: "clip01_C", fileId: "1T85xZC9RcxymWZNMI4jIRO7bVkDVjT_C" },
+  { id: "clip01_D", fileId: "1Hau2gQjOhhlJt6hR-gFzkZDazChNb-uM" },
+  { id: "clip02_A", fileId: "1IZMMVc3OH8mUxJ0SmkmM_lme1GCnAxNq" },
+  { id: "clip02_B", fileId: "1XIi3ZIiZLvhfRAzjCpzIG9A0q2-xVgRT" },
+  { id: "clip02_C", fileId: "15Jh3dl1-nA4sJfdDScHL4h_jU7qr9EZ9" },
+  { id: "clip02_D", fileId: "1S65bSPGA1feZepcYNLySlqGueZ4AT1dP" },
+  { id: "clip03_A", fileId: "1VqqNgwWjIbTQmbhaqqs44PG6aNmPCglI" },
+  { id: "clip03_B", fileId: "1aD9JA4JC2m5JFDKTbBPdqYdt0l0oMMZO" },
+  { id: "clip03_C", fileId: "1vD3NP5QtkeRqKeO2nJ5Cdo1Nl2QFUljm" },
+  { id: "clip03_D", fileId: "1zrGWnnk6X8T3jdzsSBACUTPXhba0Kc8Z" },
+  { id: "clip04_A", fileId: "1529tz0TJeqBVaZYtuBr84LnyC5GrMGbx" },
+  { id: "clip04_B", fileId: "1eXuwW2ad0m0bO7rBL_0Wc6R4TdB0gUep" },
+  { id: "clip04_C", fileId: "1ic7Xi_2B8_unTrJfs7QI8T2QjF0zdqwj" },
+  { id: "clip04_D", fileId: "1VrZRJjiN5-MmeqhZkCLVY5wnXSZW_7yU" },
+  { id: "clip05_A", fileId: "1fDdQwWAqey0qt-cw9z_r_9idVwINCKqF" },
+  { id: "clip05_B", fileId: "1KpuVY2i2tzIdZrwuxwTqDaIWRwOc_70l" },
+  { id: "clip05_C", fileId: "1HuApm3RFm2vahtA_PeVq2IY1XkeIS4lL" },
+  { id: "clip05_D", fileId: "1JqD0FxUE31Cp54D_gM8QaFuPk1z9uorZ" },
+];
+
+// ── STATE ───────────────────────────────────────────
+let clipOrder = [];
+let currentClip = 0;
+let responses = {};
+let participantId = "";
+
+// ── SHUFFLE ─────────────────────────────────────────
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+// ── CONSENT ─────────────────────────────────────────
+document.getElementById("consentBox").addEventListener("change", function() {
+  document.getElementById("startBtn").disabled = !this.checked;
+});
+
+function startSurvey() {
+  participantId = "P" + Date.now().toString(36) + Math.random().toString(36).substr(2, 4);
+  clipOrder = shuffle(CLIPS);
+  currentClip = 0;
+  showPage("page-clip");
+  loadClip();
+}
+
+// ── NAVIGATION ──────────────────────────────────────
+function showPage(id) {
+  document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+  document.getElementById(id).classList.add("active");
+  updateProgress();
+}
+
+function updateProgress() {
+  const total = CLIPS.length;
+  const done = currentClip;
+  const pct = (done / total) * 100;
+  document.getElementById("progressFill").style.width = pct + "%";
+  if (document.getElementById("page-clip").classList.contains("active")) {
+    document.getElementById("progressText").textContent = `Video ${currentClip + 1} of ${total}`;
+  } else if (document.getElementById("page-consent").classList.contains("active")) {
+    document.getElementById("progressText").textContent = "";
+  } else {
+    document.getElementById("progressText").textContent = "Complete!";
+  }
+}
+
+function loadClip() {
+  const clip = clipOrder[currentClip];
+  document.getElementById("clipTitle").textContent = `Video ${currentClip + 1} of ${CLIPS.length}`;
+  document.getElementById("videoFrame").src = `https://drive.google.com/file/d/${clip.fileId}/preview`;
+
+  // Restore previous ratings if going back
+  const prev = responses[clip.id];
+  clearStars("pn");
+  clearStars("mn");
+  if (prev) {
+    if (prev.pn) highlightStars("pn", prev.pn);
+    if (prev.mn) highlightStars("mn", prev.mn);
+  }
+
+  document.getElementById("prevBtn").style.visibility = currentClip === 0 ? "hidden" : "visible";
+  checkNext();
+  updateProgress();
+  window.scrollTo(0, 0);
+}
+
+function rate(type, val) {
+  const clip = clipOrder[currentClip];
+  if (!responses[clip.id]) responses[clip.id] = {};
+  responses[clip.id][type] = val;
+  highlightStars(type, val);
+  checkNext();
+}
+
+function highlightStars(type, val) {
+  const btns = document.querySelectorAll(`#${type}Stars .star-btn`);
+  btns.forEach((btn, i) => {
+    btn.classList.toggle("selected", i + 1 === val);
+  });
+}
+
+function clearStars(type) {
+  document.querySelectorAll(`#${type}Stars .star-btn`).forEach(b => b.classList.remove("selected"));
+}
+
+function checkNext() {
+  const clip = clipOrder[currentClip];
+  const r = responses[clip.id];
+  const valid = r && r.pn && r.mn;
+  const btn = document.getElementById("nextBtn");
+  btn.disabled = !valid;
+  btn.textContent = currentClip === CLIPS.length - 1 ? "Submit ✓" : "Next →";
+}
+
+function nextClip() {
+  if (currentClip < CLIPS.length - 1) {
+    currentClip++;
+    loadClip();
+  } else {
+    submitResults();
+  }
+}
+
+function prevClip() {
+  if (currentClip > 0) {
+    currentClip--;
+    loadClip();
+  }
+}
+
+// ── SUBMIT ──────────────────────────────────────────
+async function submitResults() {
+  const btn = document.getElementById("nextBtn");
+  btn.disabled = true;
+  btn.innerHTML = '<span class="loading-spinner"></span>Submitting...';
+
+  const payload = {
+    participant_id: participantId,
+    timestamp: new Date().toISOString(),
+    responses: clipOrder.map(clip => ({
+      clip: clip.id,
+      pn: responses[clip.id].pn,
+      mn: responses[clip.id].mn,
+    }))
+  };
+
+  try {
+    await fetch(APPS_SCRIPT_URL, {
+      method: "POST",
+      mode: "no-cors",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+  } catch (e) {
+    console.log("Submission sent (no-cors mode)");
+  }
+
+  showPage("page-submit");
+}
+
+// ── INIT ────────────────────────────────────────────
+updateProgress();
+</script>
+</body>
+</html>
